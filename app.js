@@ -1705,14 +1705,5 @@ document.addEventListener('change', (e) => {
 
 document.getElementById('fab-quick-add').addEventListener('click', openQuickAddModal);
 
-function updateStatusClock() {
-  const el = document.getElementById('status-time');
-  if (!el) return;
-  const now = new Date();
-  el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-updateStatusClock();
-setInterval(updateStatusClock, 15000);
-
 // Initial render
 render();
