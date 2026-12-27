@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="LIFECHAIN is an AI-powered life insurance platform that helps families understand policies, verify information, track claim readiness, and stay protected." />
+  <meta name="theme-color" content="#0b57d0" />
+  <meta property="og:title" content="LIFECHAIN — Protect the truth. Secure the policy. Empower the family." />
+  <meta property="og:description" content="AI-powered life insurance guidance, LIFEVAULT document storage, Claim Readiness, Financial Simulator, and JEEVAN SAATHI voice assistant." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>LIFECHAIN — Protect the truth. Secure the policy. Empower the family.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Desktop quick-jump bar (hidden on mobile screens) -->
+  <aside class="desktop-screen-rail" aria-label="Quick Screen Navigator">
+    <div class="rail-brand">
+      <span class="rail-logo" aria-hidden="true">🛡️</span>
+      <div>
+        <strong>LIFECHAIN</strong>
+        <span>Interactive App Preview</span>
+      </div>
+    </div>
+    <nav class="rail-links" aria-label="All App Screens">
+      <button type="button" class="rail-btn" data-nav="welcome">1. Welcome</button>
+      <button type="button" class="rail-btn" data-nav="home">2. Home Dashboard</button>
+      <button type="button" class="rail-btn" data-nav="jeevan-saathi">3. Jeevan Saathi AI</button>
+      <button type="button" class="rail-btn" data-nav="policy-reader">4. Smart Policy Reader</button>
+      <button type="button" class="rail-btn" data-nav="lifealert">5. LIFEALERT</button>
+      <button type="button" class="rail-btn" data-nav="family">6. Family Protection</button>
+      <button type="button" class="rail-btn" data-nav="simulator">7. Financial Simulator</button>
+      <button type="button" class="rail-btn" data-nav="claim-readiness">8. Claim Readiness</button>
+      <button type="button" class="rail-btn" data-nav="lifevault">9. LIFEVAULT</button>
+      <button type="button" class="rail-btn" data-nav="emergency">10. Emergency Access</button>
+      <button type="button" class="rail-btn" data-nav="ai-verify">11. AI Verification</button>
+      <button type="button" class="rail-btn" data-nav="drill">12. Annual Protection Drill</button>
+    </nav>
+    <p class="rail-goal">
+      <strong>Our Main Goal:</strong> Make life insurance simple, transparent, and accessible so families never remain unaware of the protection meant for them.
+    </p>
+  </aside>
+
+  <!-- Mobile App Viewport -->
+  <div class="phone-shell" id="app-shell">
+    <!-- Subtle Mobile Status Bar -->
+    <div class="status-bar" aria-hidden="true">
+      <span class="status-time" id="status-time">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="2.5" height="5" rx="0.8"/><rect x="4" y="5" width="2.5" height="7" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="9.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="12" rx="0.8"/></svg>
+        <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 6.5C7.5 1.5 16.5 1.5 22 6.5"/><path d="M6 10.5C9.5 7.5 14.5 7.5 18 10.5"/><circle cx="12" cy="14.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.75" y="0.75" width="19.5" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.2" fill="currentColor"/><path d="M22 4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- Main Screen Container -->
+    <main id="main-content" class="screen-viewport" tabindex="-1"></main>
+
+    <!-- Persistent Bottom Navigation (hidden on Welcome screen) -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Primary" hidden>
+      <button type="button" class="nav-item" data-nav="home" aria-label="Home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L3 10.5V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.5L12 3z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="policies" aria-label="Policies">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Policies</span>
+      </button>
+      <button type="button" class="nav-fab" id="fab-quick-add" aria-label="Quick Actions">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-nav="family" aria-label="Family">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Family</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="more" aria-label="More features">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+
+    <!-- Accessible Live Region for Toasts -->
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- Native Modal Dialogs -->
+  <dialog id="modal-dialog" class="app-dialog" closedby="any" aria-labelledby="modal-title">
+    <div class="dialog-header">
+      <h1 id="modal-title" class="dialog-title">Dialog</h1>
+      <button type="button" class="icon-close-btn" id="modal-close-btn" aria-label="Close dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="modal-body" class="dialog-body"></div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
