@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifechain-v1';
+const CACHE_NAME = 'lifechain-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './data.js',
   './illustrations.js',
   './favicon.svg',
+  './icon-192.png',
+  './icon-512.png',
   './manifest.webmanifest'
 ];
 

@@ -29,6 +29,17 @@ let lastAiVerification = null;
 let lastJeevanReply = '';
 let isListening = false;
 let recognitionInstance = null;
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  showToast('LIFECHAIN installed on your device!');
+});
 
 const mainEl = document.getElementById('main-content');
 const bottomNavEl = document.getElementById('bottom-nav');
@@ -141,9 +152,14 @@ function renderWelcome() {
       <button type="button" class="btn-primary" data-nav="home">
         Get Started <span aria-hidden="true">→</span>
       </button>
-      <button type="button" class="btn-link" data-action="open-login">
-        Login
-      </button>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button type="button" class="btn-link" data-action="open-login">
+          Login
+        </button>
+        <button type="button" class="btn-link" data-action="install-app" style="color:var(--blue-700);">
+          📲 Install App
+        </button>
+      </div>
     </section>
   `;
 }
@@ -800,6 +816,9 @@ function renderMore() {
       </div>
 
       <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" class="btn-primary" data-action="install-app" style="grid-column:1 / -1;min-height:44px;font-size:0.86rem;">
+          📲 Install / Download App
+        </button>
         <button type="button" class="btn-secondary" data-action="export-backup" style="font-size:0.78rem;min-height:42px;">
           ⬇️ Export Backup
         </button>
@@ -1300,6 +1319,40 @@ document.addEventListener('click', (e) => {
       saveState(state);
       showToast('App data reset to default!');
       navigate('home');
+    }
+    if (action === 'install-app') {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') {
+            showToast('Installing LIFECHAIN...');
+          }
+          deferredInstallPrompt = null;
+        });
+      } else {
+        openModal(
+          'Install / Download LIFECHAIN',
+          `
+            <div class="form-stack">
+              <p style="margin:0;font-size:0.84rem;line-height:1.5;">
+                LIFECHAIN is an installable offline-capable app (PWA). Follow your device's 1-tap step:
+              </p>
+              <div class="answer-box" style="margin:0;">
+                <strong>📱 Android (Chrome / Edge):</strong><br>
+                Tap browser menu <strong>⋮</strong> → <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+              </div>
+              <div class="answer-box" style="margin:0;">
+                <strong>🍏 iPhone / iPad (Safari):</strong><br>
+                Tap <strong>Share</strong> (↑) → <strong>Add to Home Screen</strong>.
+              </div>
+              <div class="answer-box" style="margin:0;">
+                <strong>💻 Windows / Mac (Chrome / Edge):</strong><br>
+                Click the <strong>Install icon (⊕)</strong> in the browser address bar.
+              </div>
+            </div>
+          `
+        );
+      }
     }
     if (action === 'open-explore-options') {
       openModal(
