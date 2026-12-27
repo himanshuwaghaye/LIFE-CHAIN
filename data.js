@@ -310,39 +310,77 @@ export function analyzeInsuranceText(inputText) {
   };
 }
 
-// Jeevan Saathi Multilingual Response Generator
+// Jeevan Saathi Multilingual Response Generator (Realistic Insurance Q&A)
 export function generateJeevanReply(query, lang, state) {
   const policy = getActivePolicy(state);
   const q = (query || '').toLowerCase();
 
   const responses = {
     en: {
-      greeting: `Hello ${state.user.name}! Your "${policy.name}" has ${formatINR(policy.coverage)} cover and is active until ${policy.expiry}.`,
-      cover: `Your policy "${policy.name}" covers natural & accidental death up to ${formatINR(policy.coverage)}, plus terminal illness payout and tax benefits under 80C & 10(10D).`,
-      claim: `To file a claim, your nominee (${policy.nominee}) needs: 1) Policy Document, 2) Death/Hospital Certificate, 3) Nominee KYC & Cancelled Cheque. Check Claim Readiness for live status!`,
-      premium: `Your next premium of ${formatINR(policy.premium)} is due on ${policy.nextDue}. LIFEALERT will remind you before the due date.`,
-      fallback: `I checked your "${policy.name}" (${policy.insurer}). Coverage is ${formatINR(policy.coverage)}, premium is ${formatINR(policy.premium)}/${policy.frequency}, and nominee is ${policy.nominee}.`
+      greeting: `Hello ${state.user.name}! Your "${policy.name}" (${policy.policyNumber}) has ${formatINR(policy.coverage)} cover and is active until ${policy.expiry}.`,
+      cover: `Your policy "${policy.name}" covers natural & accidental death up to ${formatINR(policy.coverage)}, plus terminal illness payout and tax benefits under Section 80C & 10(10D).`,
+      claim: `To file a claim, your nominee (${policy.nominee}) needs: 1) Policy Bond, 2) Death/Hospital Certificate, 3) Nominee KYC & Cancelled Cheque. Insurer toll-free: 1800-209-7272.`,
+      premium: `Your next premium of ${formatINR(policy.premium)} is due on ${policy.nextDue}. You get a 30-day grace period, and you can pay directly via LIFEALERT.`,
+      tax: `Under Section 80C, premiums up to ₹1.5 Lakh/year are tax-deductible, and the death/maturity payout is tax-free under Section 10(10D).`,
+      grace: `Every annual policy has a 30-day grace period (15 days for monthly) after the due date during which your cover remains active without penalty.`,
+      nominee: `Your primary nominee is ${policy.nominee}. Keeping nominee KYC & bank details updated in LIFEVAULT ensures claim settlement in 7–10 working days.`,
+      surrender: `Term plans like "${policy.name}" have pure protection and no maturity/surrender value, which keeps your premium low (${formatINR(policy.premium)}/yr for ${formatINR(policy.coverage)}).`,
+      fallback: `For "${policy.name}" (${policy.insurer}): Sum Assured is ${formatINR(policy.coverage)}, Premium is ${formatINR(policy.premium)}/${policy.frequency}, and Nominee is ${policy.nominee}. Ask me about claims, tax, grace period, or coverage!`
     },
     hi: {
-      greeting: `नमस्ते ${state.user.name}! आपकी पॉलिसी "${policy.name}" में ${formatINR(policy.coverage)} का सुरक्षा कवर है और यह ${policy.expiry} तक सक्रिय है।`,
+      greeting: `नमस्ते ${state.user.name}! आपकी पॉलिसी "${policy.name}" (${policy.policyNumber}) में ${formatINR(policy.coverage)} का कवर है और यह ${policy.expiry} तक सक्रिय है।`,
       cover: `आपकी "${policy.name}" पॉलिसी में ${formatINR(policy.coverage)} का जीवन कवर, गंभीर बीमारी सहायता और धारा 80C व 10(10D) के तहत टैक्स लाभ शामिल हैं।`,
       claim: `क्लेम करने के लिए नॉमिनी (${policy.nominee}) को चाहिए: 1) पॉलिसी दस्तावेज़, 2) मृत्यु/अस्पताल प्रमाणपत्र, 3) नॉमिनी KYC और कैंसल चेक।`,
-      premium: `आपका अगला प्रीमियम ${formatINR(policy.premium)} की देय तिथि ${policy.nextDue} है। LIFEALERT आपको समय पर याद दिलाएगा।`,
-      fallback: `मैंने आपकी "${policy.name}" पॉलिसी देखी। आपका कवर ${formatINR(policy.coverage)} है, प्रीमियम ${formatINR(policy.premium)} प्रति वर्ष है, और नॉमिनी ${policy.nominee} हैं।`
+      premium: `आपका अगला प्रीमियम ${formatINR(policy.premium)} की देय तिथि ${policy.nextDue} है। आपको 30 दिन का ग्रेस पीरियड भी मिलता है।`,
+      tax: `धारा 80C के तहत ₹1.5 लाख तक के प्रीमियम पर टैक्स छूट मिलती है और क्लेम राशि धारा 10(10D) के तहत पूरी तरह टैक्स-फ्री होती है।`,
+      grace: `वार्षिक पॉलिसी में देय तिथि के बाद 30 दिनों का ग्रेस पीरियड होता है, जिसमें आपकी सुरक्षा जारी रहती है।`,
+      fallback: `आपकी "${policy.name}" पॉलिसी का कवर ${formatINR(policy.coverage)} है, प्रीमियम ${formatINR(policy.premium)}/वर्ष है और नॉमिनी ${policy.nominee} हैं। आप क्लेम, टैक्स या ग्रेस पीरियड के बारे में पूछ सकते हैं।`
     },
     mr: {
       greeting: `नमस्कार ${state.user.name}! तुमची "${policy.name}" पॉलिसी ${formatINR(policy.coverage)} संरक्षणासह ${policy.expiry} पर्यंत सक्रिय आहे.`,
       cover: `तुमच्या "${policy.name}" पॉलिसीमध्ये ${formatINR(policy.coverage)} जीवन विमा संरक्षण, अपघाती लाभ आणि कलम 80C व 10(10D) अंतर्गत कर सवलत समाविष्ट आहे.`,
       claim: `क्लेम करण्यासाठी नॉमिनीला (${policy.nominee}) लागतील: १) पॉलिसी दस्तऐवज, २) मृत्यू/रुग्णालय प्रमाणपत्र, ३) नॉमिनी KYC आणि रद्द केलेला धनादेश.`,
-      premium: `तुमचा पुढील हप्ता ${formatINR(policy.premium)} हा ${policy.nextDue} रोजी देय आहे. LIFEALERT तुम्हाला वेळेवर आठवण करून देईल.`,
+      premium: `तुमचा पुढील हप्ता ${formatINR(policy.premium)} हा ${policy.nextDue} रोजी देय आहे. देय तारखेनंतर ३० दिवसांचा ग्रेस कालावधी मिळतो.`,
+      tax: `कलम 80C अंतर्गत ₹1.5 लाखांपर्यंतच्या हप्त्यावर कर सवलत मिळते आणि कलम 10(10D) अंतर्गत मिळणारी रक्कम करमुक्त असते.`,
       fallback: `तुमच्या "${policy.name}" पॉलिसीचे संरक्षण ${formatINR(policy.coverage)} आहे, वार्षिक हप्ता ${formatINR(policy.premium)} आहे आणि नॉमिनी ${policy.nominee} आहेत.`
     }
   };
 
   const pack = responses[lang] || responses.en;
+  if (q.includes('tax') || q.includes('80c') || q.includes('10d') || q.includes('टैक्स') || q.includes('कर')) return pack.tax || pack.fallback;
+  if (q.includes('grace') || q.includes('late') || q.includes('lapse') || q.includes('ग्रेस')) return pack.grace || pack.fallback;
+  if (q.includes('nominee') || q.includes('नॉमिनी')) return pack.nominee || pack.fallback;
+  if (q.includes('surrender') || q.includes('return') || q.includes('maturity')) return pack.surrender || pack.fallback;
   if (q.includes('cover') || q.includes('benefit') || q.includes('लाभ') || q.includes('संरक्षण')) return pack.cover;
   if (q.includes('claim') || q.includes('क्लेम')) return pack.claim;
-  if (q.includes('premium') || q.includes('due') || q.includes('प्रीमियम') || q.includes('हप्ता')) return pack.premium;
+  if (q.includes('premium') || q.includes('due') || q.includes('pay') || q.includes('प्रीमियम') || q.includes('हप्ता')) return pack.premium;
   if (q.includes('detail') || q.includes('read') || q.includes('summary')) return pack.greeting;
   return pack.fallback;
+}
+
+// Smart Policy Reader: translates complex insurance jargon into plain, simple language
+export function simplifyPolicyText(rawText) {
+  const text = (rawText || '').trim();
+  if (!text) return [];
+
+  const glossary = [
+    { regex: /sum assured|death benefit/i, title: 'Sum Assured (Guaranteed Payout)', desc: 'The exact tax-free amount your family receives if the policyholder passes away during the policy term.' },
+    { regex: /grace period/i, title: 'Grace Period (Extra Time to Pay)', desc: 'Extra 15–30 days after your due date to pay the premium without losing your insurance cover.' },
+    { regex: /free[-\s]?look/i, title: 'Free-Look Period (Cancel Anytime)', desc: '15–30 days after receiving the policy bond to cancel and get a full refund if you disagree with any terms.' },
+    { regex: /waiting period/i, title: 'Waiting Period', desc: 'Initial time (usually 30 days to 2 years) before certain specific illnesses or claims become eligible.' },
+    { regex: /exclusion|suicide|pre[-\s]?existing/i, title: 'Exclusions (What is NOT Covered)', desc: 'Specific situations where the insurer will not pay a claim (e.g., undisclosed pre-existing conditions or suicide in year 1).' },
+    { regex: /rider|accidental|critical illness|waiver/i, title: 'Add-on Rider Benefit', desc: 'Extra protection attached to your base policy (like accidental death cover or waiving future premiums on disability).' },
+    { regex: /surrender|paid[-\s]?up/i, title: 'Surrender / Exit Value', desc: 'The cash value you get back if you exit an investment/endowment policy early (pure term plans have ₹0 surrender value).' },
+    { regex: /nominee|beneficiary/i, title: 'Nominee (Who Receives Money)', desc: 'The trusted family member legally designated to receive the insurance payout.' }
+  ];
+
+  const matches = glossary.filter((item) => item.regex.test(text));
+  if (matches.length > 0) return matches;
+
+  return [
+    {
+      title: 'Plain-Language Summary',
+      desc: 'This clause defines your policy rights, premium obligations, and claim eligibility. Keep your nominee informed and store the full bond in LIFEVAULT.'
+    }
+  ];
 }

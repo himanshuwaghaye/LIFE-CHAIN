@@ -5,7 +5,8 @@ import {
   formatINR,
   getActivePolicy,
   analyzeInsuranceText,
-  generateJeevanReply
+  generateJeevanReply,
+  simplifyPolicyText
 } from './data.js';
 import {
   SVG_ICONS,
@@ -360,10 +361,11 @@ function renderPolicyReader() {
       </div>
 
       <p style="margin:0 0 8px;font-size:0.82rem;font-weight:700;color:var(--text-secondary);">Or ask anything...</p>
-      <div class="chip-group">
+      <div class="chip-group" style="margin-bottom:12px;">
         <button type="button" class="chip-btn" data-reader-topic="covered">What is covered?</button>
         <button type="button" class="chip-btn" data-reader-topic="notCovered">What is not covered?</button>
         <button type="button" class="chip-btn" data-reader-topic="howToClaim">How to claim?</button>
+        <button type="button" class="chip-btn" data-action="open-custom-clause">✨ Paste & Simplify Clause</button>
       </div>
       <div id="reader-answer-slot"></div>
     </section>
@@ -390,6 +392,9 @@ function renderLifeAlert() {
               <span style="font-size:0.76rem;color:var(--text-secondary);">${escapeHtml(r.dateLabel)}</span>
             </div>
             <span class="badge-pill badge-${r.done ? 'green' : r.badgeTone}">${r.done ? 'Done' : escapeHtml(r.badge)}</span>
+            ${r.category === 'payment' && !r.done ? `
+              <button type="button" class="pill-view-btn" data-pay-reminder="${r.id}" style="padding:6px 10px;font-size:0.72rem;min-height:32px;">Pay</button>
+            ` : ''}
             <button type="button" class="icon-close-btn" data-toggle-reminder="${r.id}" aria-label="Mark ${escapeHtml(r.title)} as ${r.done ? 'pending' : 'done'}">
               ${r.done ? '↩️' : '✓'}
             </button>
@@ -672,6 +677,11 @@ function renderEmergencyAccess() {
       <button type="button" class="btn-primary ${active ? '' : 'btn-danger'}" data-action="toggle-emergency">
         🛡️ ${active ? 'Disable Emergency Access' : 'Enable Emergency Access'}
       </button>
+      ${active ? `
+        <button type="button" class="btn-secondary" data-action="preview-emergency-portal" style="margin-top:10px;">
+          👁️ Preview Nominee Emergency Portal
+        </button>
+      ` : ''}
     </section>
   `;
 }
@@ -1269,6 +1279,74 @@ document.addEventListener('click', (e) => {
     if (action === 'back') goBack();
     if (action === 'open-login') openLoginModal();
     if (action === 'open-simple-terms') openSimpleTermsModal();
+    if (action === 'open-custom-clause') {
+      openModal(
+        'Simplify Any Policy Clause',
+        `
+          <form id="custom-clause-form" class="form-stack">
+            <div class="field-group">
+              <label for="clause-input">Paste policy text or insurance terms</label>
+              <textarea id="clause-input" required placeholder="e.g. Policyholder has a 30-day grace period, 15-day free-look period, and accidental death rider with sum assured..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary">✨ Simplify in Plain Language</button>
+          </form>
+          <div id="clause-result"></div>
+        `,
+        () => {
+          document.getElementById('custom-clause-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const items = simplifyPolicyText(document.getElementById('clause-input').value);
+            document.getElementById('clause-result').innerHTML = items.map((i) => `
+              <div class="answer-box">
+                <strong>${escapeHtml(i.title)}</strong><br>
+                <span>${escapeHtml(i.desc)}</span>
+              </div>
+            `).join('');
+          });
+        }
+      );
+    }
+    if (action === 'preview-emergency-portal') {
+      openModal(
+        'Nominee Emergency Portal',
+        `
+          <form id="emg-pin-form" class="form-stack">
+            <div class="field-group">
+              <label for="emg-pin-input">Enter 4-Digit Emergency PIN</label>
+              <input id="emg-pin-input" type="text" inputmode="numeric" maxlength="4" required placeholder="e.g. ${escapeHtml(state.emergency.pin)}" />
+            </div>
+            <button type="submit" class="btn-primary btn-danger">Unlock Emergency View</button>
+          </form>
+          <div id="emg-portal-view"></div>
+        `,
+        () => {
+          document.getElementById('emg-pin-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const entered = document.getElementById('emg-pin-input').value.trim();
+            const view = document.getElementById('emg-portal-view');
+            if (entered !== state.emergency.pin) {
+              view.innerHTML = `<div class="answer-box" style="background:#fee2e2;color:#991b1b;">Incorrect PIN. Please check with the policyholder.</div>`;
+              return;
+            }
+            view.innerHTML = `
+              <div class="answer-box" style="background:#ecfdf5;border-color:#10b981;">
+                <strong>✅ Access Granted for Trusted Family</strong>
+                ${state.emergency.allowPolicyNumbers ? `
+                  <div style="margin-top:8px;">
+                    <strong>Active Policies:</strong>
+                    <ul style="margin:4px 0 0;padding-left:18px;">
+                      ${state.policies.map((p) => `<li>${escapeHtml(p.name)} — <strong>${escapeHtml(p.policyNumber)}</strong> (${formatINR(p.coverage)})</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+                ${state.emergency.allowVaultDownload ? `<p style="margin:8px 0 0;"><strong>LIFEVAULT:</strong> ${state.vaultDocuments.length} verified documents ready for download.</p>` : ''}
+                ${state.emergency.allowClaimGuide ? `<p style="margin:8px 0 0;"><strong>24x7 Claim Helpline:</strong> IRDAI Bima Bharosa <strong>155255</strong></p>` : ''}
+              </div>
+            `;
+          });
+        }
+      );
+    }
     if (action === 'open-add-reminder') openAddReminderModal();
     if (action === 'open-add-family') openAddFamilyModal();
     if (action === 'open-upload-doc') openUploadDocModal();
@@ -1410,6 +1488,60 @@ document.addEventListener('click', (e) => {
           </ul>
         </div>
       `;
+    }
+    return;
+  }
+
+  // Pay Premium Reminder (Realistic UPI / Card Checkout + Auto Receipt in LIFEVAULT)
+  const payRemBtn = e.target.closest('[data-pay-reminder]');
+  if (payRemBtn) {
+    const rem = state.reminders.find((r) => r.id === payRemBtn.dataset.payReminder);
+    const policy = getActivePolicy(state);
+    if (rem) {
+      openModal(
+        'Pay Insurance Premium',
+        `
+          <form id="upi-pay-form" class="form-stack">
+            <div class="answer-box" style="margin:0;">
+              <strong>${escapeHtml(policy.name)}</strong> (${escapeHtml(policy.insurer)})<br>
+              Policy No: ${escapeHtml(policy.policyNumber)}<br>
+              Amount Due: <strong>${formatINR(policy.premium)}</strong>
+            </div>
+            <div class="field-group">
+              <label for="pay-method">Payment Method</label>
+              <select id="pay-method">
+                <option value="UPI">UPI (GPay / PhonePe / BHIM)</option>
+                <option value="NetBanking">NetBanking</option>
+                <option value="Card">Debit / Credit Card</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="upi-id">UPI ID / Reference</label>
+              <input id="upi-id" type="text" required value="himanshu@okicici" />
+            </div>
+            <button type="submit" class="btn-primary">Pay ${formatINR(policy.premium)} Securely</button>
+          </form>
+        `,
+        () => {
+          document.getElementById('upi-pay-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            rem.done = true;
+            const receiptName = `${policy.insurer.replace(/\s+/g, '_')}_Receipt_${new Date().toISOString().slice(0, 10)}.pdf`;
+            state.vaultDocuments.unshift({
+              id: 'doc-' + Date.now(),
+              folder: 'Receipts',
+              name: receiptName,
+              size: '310 KB',
+              added: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+              verified: true
+            });
+            saveState(state);
+            modalDialog.close();
+            showToast(`Paid ${formatINR(policy.premium)}! Receipt saved in LIFEVAULT.`);
+            render();
+          });
+        }
+      );
     }
     return;
   }
@@ -1572,6 +1704,15 @@ document.addEventListener('change', (e) => {
 });
 
 document.getElementById('fab-quick-add').addEventListener('click', openQuickAddModal);
+
+function updateStatusClock() {
+  const el = document.getElementById('status-time');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+updateStatusClock();
+setInterval(updateStatusClock, 15000);
 
 // Initial render
 render();
