@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifechain-v2';
+const CACHE_NAME = 'lifechain-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -28,9 +28,16 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first so UI updates always appear immediately; falls back to cache offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
